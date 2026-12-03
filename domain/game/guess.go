@@ -1,6 +1,7 @@
 package game
 
 import (
+	"infinite-wordle/constants"
 	"slices"
 	"unicode"
 )
@@ -28,7 +29,7 @@ type LetterResult struct {
 }
 
 type WordTry struct {
-	Letters [5]LetterResult
+	Letters [constants.WordLength]LetterResult
 	Status  TryStatus
 }
 
@@ -49,16 +50,39 @@ func (e GuessErr) Error() string {
 	return string(e)
 }
 
-func guess_word(goal_word, guess_word [5]rune) (WordTry, error) {
-	return WordTry{}, nil
+func guess_word(goal_word, guess_word [constants.WordLength]rune) (WordTry, error) {
+	res_try := WordTry{
+		Status: CorrectTry,
+	}
+
+	for i := range constants.WordLength {
+		letter := LetterTry{guess_word[i], i}
+		letter_res, err := guess_letter(goal_word, letter)
+
+		if err == ErrInvalidLetter {
+			return WordTry{}, ErrWordWithInvalidLetter
+		}
+
+		if err != nil {
+			return WordTry{}, err
+		}
+
+		res_try.Letters[i] = letter_res
+
+		if letter_res.Status != CorrectPosition {
+			res_try.Status = IncorrectTry
+		}
+	}
+
+	return res_try, nil
 }
 
-func guess_letter(goal_word [5]rune, letter LetterTry) (LetterResult, error) {
+func guess_letter(goal_word [constants.WordLength]rune, letter LetterTry) (LetterResult, error) {
 	if !unicode.IsLetter(letter.Letter) {
 		return LetterResult{}, ErrInvalidLetter
 	}
 
-	if letter.position < 0 || letter.position >= 5 {
+	if letter.position < 0 || letter.position >= constants.WordLength {
 		return LetterResult{}, ErrInvalidPosition
 	}
 

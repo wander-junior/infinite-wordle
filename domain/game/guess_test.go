@@ -2,17 +2,18 @@ package game
 
 import (
 	"errors"
+	"infinite-wordle/constants"
 	"testing"
 )
 
 func TestGuessWord(t *testing.T) {
 	t.Run("correct guess", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
-		tried_word := [5]rune{'g', 'u', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
+		tried_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 
 		got, _ := guess_word(goal_word, tried_word)
 		want := WordTry{
-			Letters: [5]LetterResult{
+			Letters: [constants.WordLength]LetterResult{
 				{Letter: 'g', Status: CorrectPosition},
 				{Letter: 'u', Status: CorrectPosition},
 				{Letter: 'e', Status: CorrectPosition},
@@ -28,12 +29,12 @@ func TestGuessWord(t *testing.T) {
 	})
 
 	t.Run("incorrect guess", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
-		tried_word := [5]rune{'w', 'r', 'o', 'n', 'g'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
+		tried_word := [constants.WordLength]rune{'w', 'r', 'o', 'n', 'g'}
 
 		got, _ := guess_word(goal_word, tried_word)
 		want := WordTry{
-			Letters: [5]LetterResult{
+			Letters: [constants.WordLength]LetterResult{
 				{Letter: 'w', Status: IncorrectLetter},
 				{Letter: 'r', Status: IncorrectLetter},
 				{Letter: 'o', Status: IncorrectLetter},
@@ -49,12 +50,12 @@ func TestGuessWord(t *testing.T) {
 	})
 
 	t.Run("upper case", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
-		tried_word := [5]rune{'W', 'h', 'A', 'T', 'h'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
+		tried_word := [constants.WordLength]rune{'W', 'h', 'A', 'T', 'h'}
 
 		got, _ := guess_word(goal_word, tried_word)
 		want := WordTry{
-			Letters: [5]LetterResult{
+			Letters: [constants.WordLength]LetterResult{
 				{Letter: 'w', Status: IncorrectLetter},
 				{Letter: 'h', Status: IncorrectLetter},
 				{Letter: 'a', Status: IncorrectLetter},
@@ -72,16 +73,16 @@ func TestGuessWord(t *testing.T) {
 	t.Run("word with invalid character", func(t *testing.T) {
 		tests := []struct {
 			name       string
-			tried_word [5]rune
+			tried_word [constants.WordLength]rune
 		}{
-			{name: "special characters", tried_word: [5]rune{'@', 'u', 'e', 's', 's'}},
-			{name: "punctuation", tried_word: [5]rune{'g', '_', 'e', 's', 's'}},
-			{name: "emoji", tried_word: [5]rune{'g', '🔥', 'e', 's', 's'}},
+			{name: "special characters", tried_word: [constants.WordLength]rune{'@', 'u', 'e', 's', 's'}},
+			{name: "punctuation", tried_word: [constants.WordLength]rune{'g', '_', 'e', 's', 's'}},
+			{name: "emoji", tried_word: [constants.WordLength]rune{'g', '🔥', 'e', 's', 's'}},
 		}
 
 		for _, tc := range tests {
 			t.Run(tc.name, func(t *testing.T) {
-				goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+				goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 
 				_, got := guess_word(goal_word, tc.tried_word)
 				want := ErrWordWithInvalidLetter
@@ -96,7 +97,7 @@ func TestGuessWord(t *testing.T) {
 
 func TestGuessLetter(t *testing.T) {
 	t.Run("correct position", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 		tried_letter := LetterTry{Letter: 'g', position: 0}
 
 		got, _ := guess_letter(goal_word, tried_letter)
@@ -108,7 +109,7 @@ func TestGuessLetter(t *testing.T) {
 	})
 
 	t.Run("incorrect position", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 		tried_letter := LetterTry{Letter: 'g', position: 1}
 
 		got, _ := guess_letter(goal_word, tried_letter)
@@ -120,7 +121,7 @@ func TestGuessLetter(t *testing.T) {
 	})
 
 	t.Run("incorrect letter", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 		tried_letter := LetterTry{Letter: 'b', position: 4}
 
 		got, _ := guess_letter(goal_word, tried_letter)
@@ -132,7 +133,7 @@ func TestGuessLetter(t *testing.T) {
 	})
 
 	t.Run("upper case", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 		tried_letter := LetterTry{Letter: 'B', position: 4}
 
 		got, _ := guess_letter(goal_word, tried_letter)
@@ -144,7 +145,7 @@ func TestGuessLetter(t *testing.T) {
 	})
 
 	t.Run("negative position", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 		tried_letter := LetterTry{Letter: 'g', position: -1}
 
 		_, got := guess_letter(goal_word, tried_letter)
@@ -155,8 +156,8 @@ func TestGuessLetter(t *testing.T) {
 		}
 	})
 
-	t.Run("position bigger than 5", func(t *testing.T) {
-		goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+	t.Run("position bigger than constants.WordLength", func(t *testing.T) {
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 		tried_letter := LetterTry{Letter: 'g', position: 6}
 
 		_, got := guess_letter(goal_word, tried_letter)
@@ -179,7 +180,7 @@ func TestGuessLetter(t *testing.T) {
 
 		for _, tc := range tests {
 			t.Run(tc.name, func(t *testing.T) {
-				goal_word := [5]rune{'g', 'u', 'e', 's', 's'}
+				goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
 				tried_letter := LetterTry{Letter: tc.character, position: 0}
 
 				_, got := guess_letter(goal_word, tried_letter)
