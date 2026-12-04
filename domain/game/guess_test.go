@@ -23,9 +23,7 @@ func TestGuessWord(t *testing.T) {
 			Status: CorrectTry,
 		}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertWordTryEqual(t, got, want)
 	})
 
 	t.Run("incorrect guess", func(t *testing.T) {
@@ -44,9 +42,7 @@ func TestGuessWord(t *testing.T) {
 			Status: IncorrectTry,
 		}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertWordTryEqual(t, got, want)
 	})
 
 	t.Run("upper case", func(t *testing.T) {
@@ -65,9 +61,17 @@ func TestGuessWord(t *testing.T) {
 			Status: IncorrectTry,
 		}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertWordTryEqual(t, got, want)
+	})
+
+	t.Run("word with empty letter", func(t *testing.T) {
+		tried_word := [constants.WordLength]rune{'g', ' ', 'e', 's', 's'}
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
+
+		_, got := guess_word(goal_word, tried_word)
+		want := ErrWordWithEmptyLetter
+
+		AssertError(t, got, want)
 	})
 
 	t.Run("word with invalid character", func(t *testing.T) {
@@ -87,9 +91,7 @@ func TestGuessWord(t *testing.T) {
 				_, got := guess_word(goal_word, tc.tried_word)
 				want := ErrWordWithInvalidLetter
 
-				if !errors.Is(got, want) {
-					t.Errorf("got %q want %q", got, want)
-				}
+				AssertError(t, got, want)
 			})
 		}
 	})
@@ -103,9 +105,7 @@ func TestGuessLetter(t *testing.T) {
 		got, _ := guess_letter(goal_word, tried_letter)
 		want := LetterResult{Letter: 'g', Status: CorrectPosition}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertLetterResultEqual(t, got, want)
 	})
 
 	t.Run("incorrect position", func(t *testing.T) {
@@ -115,9 +115,7 @@ func TestGuessLetter(t *testing.T) {
 		got, _ := guess_letter(goal_word, tried_letter)
 		want := LetterResult{Letter: 'g', Status: IncorrectPosition}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertLetterResultEqual(t, got, want)
 	})
 
 	t.Run("incorrect letter", func(t *testing.T) {
@@ -127,9 +125,7 @@ func TestGuessLetter(t *testing.T) {
 		got, _ := guess_letter(goal_word, tried_letter)
 		want := LetterResult{Letter: 'b', Status: IncorrectLetter}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertLetterResultEqual(t, got, want)
 	})
 
 	t.Run("upper case", func(t *testing.T) {
@@ -139,9 +135,7 @@ func TestGuessLetter(t *testing.T) {
 		got, _ := guess_letter(goal_word, tried_letter)
 		want := LetterResult{Letter: 'b', Status: IncorrectLetter}
 
-		if got != want {
-			t.Errorf("got %+v want %+v", got, want)
-		}
+		AssertLetterResultEqual(t, got, want)
 	})
 
 	t.Run("negative position", func(t *testing.T) {
@@ -151,9 +145,7 @@ func TestGuessLetter(t *testing.T) {
 		_, got := guess_letter(goal_word, tried_letter)
 		want := ErrInvalidPosition
 
-		if !errors.Is(got, want) {
-			t.Errorf("got %q want %q", got, want)
-		}
+		AssertError(t, got, want)
 	})
 
 	t.Run("position bigger than constants.WordLength", func(t *testing.T) {
@@ -163,9 +155,17 @@ func TestGuessLetter(t *testing.T) {
 		_, got := guess_letter(goal_word, tried_letter)
 		want := ErrInvalidPosition
 
-		if !errors.Is(got, want) {
-			t.Errorf("got %q want %q", got, want)
-		}
+		AssertError(t, got, want)
+	})
+
+	t.Run("empty character", func(t *testing.T) {
+		goal_word := [constants.WordLength]rune{'g', 'u', 'e', 's', 's'}
+		tried_letter := LetterTry{Letter: ' ', position: 6}
+
+		_, got := guess_letter(goal_word, tried_letter)
+		want := ErrEmptyLetter
+
+		AssertError(t, got, want)
 	})
 
 	t.Run("invalid character", func(t *testing.T) {
@@ -186,10 +186,36 @@ func TestGuessLetter(t *testing.T) {
 				_, got := guess_letter(goal_word, tried_letter)
 				want := ErrInvalidLetter
 
-				if !errors.Is(got, want) {
-					t.Errorf("got %q want %q", got, want)
-				}
+				AssertError(t, got, want)
 			})
 		}
 	})
+}
+
+func AssertError(t testing.TB, got, want error) {
+	t.Helper()
+
+	if got == nil {
+		t.Fatal("didn't get an error but wanted one")
+	}
+
+	if !errors.Is(got, want) {
+		t.Errorf("got %q want %q", got, want)
+	}
+}
+
+func AssertWordTryEqual(t testing.TB, got, want WordTry) {
+	t.Helper()
+
+	if got != want {
+		t.Errorf("got %+v want %+v", got, want)
+	}
+}
+
+func AssertLetterResultEqual(t testing.TB, got, want LetterResult) {
+	t.Helper()
+
+	if got != want {
+		t.Errorf("got %+v want %+v", got, want)
+	}
 }

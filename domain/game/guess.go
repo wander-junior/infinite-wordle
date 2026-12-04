@@ -42,8 +42,10 @@ type GuessErr string
 
 var (
 	ErrWordWithInvalidLetter = GuessErr("the word contains invalid characters")
+	ErrWordWithEmptyLetter   = GuessErr("the word contains empty letters")
 	ErrInvalidLetter         = GuessErr("invalid character")
 	ErrInvalidPosition       = GuessErr("invalid letter position")
+	ErrEmptyLetter           = GuessErr("empty letter")
 )
 
 func (e GuessErr) Error() string {
@@ -57,7 +59,12 @@ func guess_word(goal_word, guess_word [constants.WordLength]rune) (WordTry, erro
 
 	for i := range constants.WordLength {
 		letter := LetterTry{guess_word[i], i}
+
 		letter_res, err := guess_letter(goal_word, letter)
+
+		if err == ErrEmptyLetter {
+			return WordTry{}, ErrWordWithEmptyLetter
+		}
 
 		if err == ErrInvalidLetter {
 			return WordTry{}, ErrWordWithInvalidLetter
@@ -78,6 +85,10 @@ func guess_word(goal_word, guess_word [constants.WordLength]rune) (WordTry, erro
 }
 
 func guess_letter(goal_word [constants.WordLength]rune, letter LetterTry) (LetterResult, error) {
+	if letter.Letter == ' ' {
+		return LetterResult{}, ErrEmptyLetter
+	}
+
 	if !unicode.IsLetter(letter.Letter) {
 		return LetterResult{}, ErrInvalidLetter
 	}
