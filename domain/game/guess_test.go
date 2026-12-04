@@ -1,8 +1,8 @@
 package game
 
 import (
-	"errors"
 	"infinite-wordle/constants"
+	"infinite-wordle/helpers"
 	"testing"
 )
 
@@ -71,7 +71,7 @@ func TestGuessWord(t *testing.T) {
 		_, got := guess_word(goal_word, tried_word)
 		want := ErrWordWithEmptyLetter
 
-		AssertError(t, got, want)
+		helpers.AssertError(t, got, want)
 	})
 
 	t.Run("word with invalid character", func(t *testing.T) {
@@ -91,7 +91,7 @@ func TestGuessWord(t *testing.T) {
 				_, got := guess_word(goal_word, tc.tried_word)
 				want := ErrWordWithInvalidLetter
 
-				AssertError(t, got, want)
+				helpers.AssertError(t, got, want)
 			})
 		}
 	})
@@ -145,7 +145,7 @@ func TestGuessLetter(t *testing.T) {
 		_, got := guess_letter(goal_word, tried_letter)
 		want := ErrInvalidPosition
 
-		AssertError(t, got, want)
+		helpers.AssertError(t, got, want)
 	})
 
 	t.Run("position bigger than constants.WordLength", func(t *testing.T) {
@@ -155,7 +155,7 @@ func TestGuessLetter(t *testing.T) {
 		_, got := guess_letter(goal_word, tried_letter)
 		want := ErrInvalidPosition
 
-		AssertError(t, got, want)
+		helpers.AssertError(t, got, want)
 	})
 
 	t.Run("empty character", func(t *testing.T) {
@@ -165,7 +165,7 @@ func TestGuessLetter(t *testing.T) {
 		_, got := guess_letter(goal_word, tried_letter)
 		want := ErrEmptyLetter
 
-		AssertError(t, got, want)
+		helpers.AssertError(t, got, want)
 	})
 
 	t.Run("invalid character", func(t *testing.T) {
@@ -186,22 +186,10 @@ func TestGuessLetter(t *testing.T) {
 				_, got := guess_letter(goal_word, tried_letter)
 				want := ErrInvalidLetter
 
-				AssertError(t, got, want)
+				helpers.AssertError(t, got, want)
 			})
 		}
 	})
-}
-
-func AssertError(t testing.TB, got, want error) {
-	t.Helper()
-
-	if got == nil {
-		t.Fatal("didn't get an error but wanted one")
-	}
-
-	if !errors.Is(got, want) {
-		t.Errorf("got %q want %q", got, want)
-	}
 }
 
 func AssertWordTryEqual(t testing.TB, got, want WordTry) {
