@@ -1,8 +1,8 @@
 package game
 
 import (
-	"infinite-wordle/constants"
-	"infinite-wordle/helpers"
+	"infinite-wordle/internal/constants"
+	"infinite-wordle/internal/helpers"
 	"testing"
 )
 

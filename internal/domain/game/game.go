@@ -1,7 +1,7 @@
 package game
 
 import (
-	"infinite-wordle/constants"
+	"infinite-wordle/internal/constants"
 	"strings"
 	"unicode"
 )
