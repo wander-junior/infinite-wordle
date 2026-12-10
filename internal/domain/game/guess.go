@@ -52,15 +52,15 @@ func (e GuessErr) Error() string {
 	return string(e)
 }
 
-func guess_word(goal_word, guess_word [constants.WordLength]rune) (WordTry, error) {
+func GuessWord(goal_word, GuessWord [constants.WordLength]rune) (WordTry, error) {
 	res_try := WordTry{
 		Status: CorrectTry,
 	}
 
 	for i := range constants.WordLength {
-		letter := LetterTry{guess_word[i], i}
+		letter := LetterTry{GuessWord[i], i}
 
-		letter_res, err := guess_letter(goal_word, letter)
+		letter_res, err := GuessLetter(goal_word, letter)
 
 		if err == ErrEmptyLetter {
 			return WordTry{}, ErrWordWithEmptyLetter
@@ -84,7 +84,7 @@ func guess_word(goal_word, guess_word [constants.WordLength]rune) (WordTry, erro
 	return res_try, nil
 }
 
-func guess_letter(goal_word [constants.WordLength]rune, letter LetterTry) (LetterResult, error) {
+func GuessLetter(goal_word [constants.WordLength]rune, letter LetterTry) (LetterResult, error) {
 	if letter.Letter == ' ' {
 		return LetterResult{}, ErrEmptyLetter
 	}

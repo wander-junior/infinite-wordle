@@ -16,3 +16,11 @@ func AssertError(t testing.TB, got, want error) {
 		t.Errorf("got %q want %q", got, want)
 	}
 }
+
+func AssertErrorNil(t testing.TB, got error) {
+	t.Helper()
+
+	if got != nil {
+		t.Errorf("expected no error, but got %q", got)
+	}
+}
